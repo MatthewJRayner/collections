@@ -62,6 +62,10 @@ export default function ExtraPage() {
   const avgPrice =
     extra.length > 0 ? Number(totalValue / extra.length).toFixed(0) : 0;
 
+  const openValue = Object.entries(groupByTheme)
+    .filter(([theme]) => openTheme[theme])
+    .reduce((sum, [_, items]) => sum + items.reduce((s, item) => s + Number(item.price || 0), 0), 0);
+
   return (
     <div className="p-4 sm:p-6 flex flex-col w-full min-h-screen">
       <div className="flex justify-center sm:justify-start items-center mb-4 sm:mb-6">
@@ -95,47 +99,55 @@ export default function ExtraPage() {
               <p>No items found.</p>
             ) : (
               <div className="space-y-4">
-                {Object.entries(groupByTheme).map(([theme, items]) => (
-                  <div key={theme} className="rounded">
-                    <button
-                      onClick={() =>
-                        setOpenTheme((prev) => ({
-                          ...prev,
-                          [theme]: !prev[theme],
-                        }))
-                      }
-                      className="w-full cursor-pointer flex justify-between py-3 items-center transition"
-                    >
-                      <span
-                        className={`font-semibold transition ${
-                          openTheme[theme] ? "text-primary" : ""
-                        }`}
+                {Object.entries(groupByTheme).map(([theme, items]) => {
+                  const themeTotal = items.reduce((sum, item) => sum + Number(item.price || 0), 0);
+                  return (
+                    <div key={theme} className="rounded">
+                      <button
+                        onClick={() =>
+                          setOpenTheme((prev) => ({
+                            ...prev,
+                            [theme]: !prev[theme],
+                          }))
+                        }
+                        className="w-full cursor-pointer flex justify-between py-3 items-center transition"
                       >
-                        {theme}
-                      </span>
-                      <span
-                        className={` transition duration-400 ${
-                          openTheme[theme]
-                            ? "text-primary transform rotate-180"
-                            : ""
-                        }`}
-                      >
-                        ▼
-                      </span>
-                    </button>
-                    {openTheme[theme] && (
-                      <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                        {items.map((item) => (
-                          <ExtraCard
-                            key={item.id}
-                            extra={item}
-                            onDelete={deleteExtra}
-                          />
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`font-semibold transition ${
+                              openTheme[theme] ? "text-primary" : ""
+                            }`}
+                          >
+                            {theme}
+                          </span>
+                          <span className="text-xs bg-neutral-mid/10 text-neutral-mid px-2 py-0.5 rounded-full font-medium">
+                            £{themeTotal.toLocaleString()}
+                          </span>
+                        </div>
+                        <span
+                          className={` transition duration-400 ${
+                            openTheme[theme]
+                              ? "text-primary transform rotate-180"
+                              : ""
+                          }`}
+                        >
+                          ▼
+                        </span>
+                      </button>
+                      {openTheme[theme] && (
+                        <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                          {items.map((item) => (
+                            <ExtraCard
+                              key={item.id}
+                              extra={item}
+                              onDelete={deleteExtra}
+                            />
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -170,6 +182,12 @@ export default function ExtraPage() {
                   }`}
                 >
                   {totalValue ? `£${totalValue.toLocaleString()}` : "£0"}
+                </p>
+              </div>
+              <div className="rounded flex space-x-2 items-center w-full justify-between px-4 py-2 border-t border-neutral-mid/10">
+                <h3 className="text-sm font-source font-light">Open Value</h3>
+                <p className="font-bold text-lg text-primary">
+                  £{openValue.toLocaleString()}
                 </p>
               </div>
               <div className="rounded flex space-x-2 items-center w-full justify-between px-4 py-2">
