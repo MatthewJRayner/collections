@@ -239,7 +239,7 @@ export default function PerformanceCard({
           )}
           {performance.location_seen && (
             <p>
-              <strong>Location:</strong> {formatDate(performance.location_seen)}
+              <strong>Location:</strong> {performance.location_seen}
             </p>
           )}
           {performance.date_seen && (
@@ -262,7 +262,7 @@ export default function PerformanceCard({
           {performance.location_premiered && (
             <p>
               <strong>Premiere Location:</strong>{" "}
-              {formatDate(performance.location_premiered)}
+              {performance.location_premiered}
             </p>
           )}
           {performance.date_premiered && (
